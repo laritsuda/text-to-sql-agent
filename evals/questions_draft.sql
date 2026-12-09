@@ -40,7 +40,12 @@ JOIN order_reviews r ON r.order_id = oc.order_id
 GROUP BY oc.category
 ORDER BY average_review DESC, category;
 
-4 medium (2 tables, one JOIN): e.g. "What's the average review score by product category?"
-3 hard (3+ tables, dates, or one of the traps): e.g. "How many unique customers bought more than once?" This one uses the customer_unique_id trap.
-
-Include at least one question for each trap you found: customer_unique_id, the misspelled lenght columns, geolocation duplicates, and category names in Portuguese.
+-- Q5 (medium): What's the total amount paid by payment type?
+-- Expected answer: see evals/expected/q5.csv
+SELECT op.payment_type,
+       ROUND(SUM(op.payment_value), 2) AS total_amount
+FROM order_payments op
+JOIN orders o ON op.order_id = o.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY 1
+ORDER BY 1;
