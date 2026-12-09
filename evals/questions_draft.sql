@@ -19,17 +19,19 @@ FROM sellers
 GROUP BY 1
 ORDER BY 1;
 
--- Q4 (hard, traps: duplicated reviews + Portuguese categories): What's the average review score by product category?
+-- Q4 (hard, traps: duplicated reviews + Portuguese/untranslated categories): What's the average review score by product category?
 -- Expected answer: see evals/expected/q4.csv
 -- Note: reviews are per order; orders with 2+ categories (727, <1%) count once in each category.
+-- Note: 2 categories have no English translation (pc_gamer, portateis_cozinha_e_preparadores_de_alimentos) and keep their Portuguese name; products with no category are excluded.
 WITH order_categories AS (
     -- one row per order + category, so each review counts only once
     SELECT DISTINCT oi.order_id,
-           t.product_category_name_english AS category
+           COALESCE(t.product_category_name_english, p.product_category_name) AS category
     FROM order_items oi
     JOIN products p ON oi.product_id = p.product_id
-    JOIN product_category_name_translation t
+    LEFT JOIN product_category_name_translation t
       ON p.product_category_name = t.product_category_name
+    WHERE p.product_category_name IS NOT NULL
 )
 SELECT oc.category,
        ROUND(AVG(r.review_score), 2) AS average_review
