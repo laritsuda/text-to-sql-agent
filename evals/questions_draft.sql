@@ -1,0 +1,44 @@
+-- Q1 (easy): How many orders were delivered?
+-- Expected answer: 96478
+SELECT COUNT(*) AS delivered_orders
+FROM orders
+WHERE order_status = 'delivered';
+
+-- Q2 (easy, trap: customer_unique_id): How many customers does Olist have?
+-- Expected answer: 96096
+-- Note: customer_id is per order (99441); customer_unique_id is the real person.
+SELECT COUNT(DISTINCT customer_unique_id) AS distinct_customers
+FROM customers;
+
+-- Q3 (easy): How many sellers are there in each state?
+-- Expected answer: AC:1,AM:1,BA:19,CE:13,DF:30,ES:23,GO:40,MA:1,MG:244,MS:5,MT:4,PA:1,PB:6,PE:9,PI:1,PR:349,RJ:171,RN:5,RO:2,RS:129,SC:190,SE:2,SP:1849,
+
+SELECT seller_state,
+count(distinct seller_id) as distinct_sellers
+FROM sellers 
+GROUP BY 1
+ORDER BY 1;
+
+-- Q4 (hard, traps: duplicated reviews + Portuguese categories): What's the average review score by product category?
+-- Expected answer: see evals/expected/q4.csv
+-- Note: reviews are per order; orders with 2+ categories (727, <1%) count once in each category.
+WITH order_categories AS (
+    -- one row per order + category, so each review counts only once
+    SELECT DISTINCT oi.order_id,
+           t.product_category_name_english AS category
+    FROM order_items oi
+    JOIN products p ON oi.product_id = p.product_id
+    JOIN product_category_name_translation t
+      ON p.product_category_name = t.product_category_name
+)
+SELECT oc.category,
+       ROUND(AVG(r.review_score), 2) AS average_review
+FROM order_categories oc
+JOIN order_reviews r ON r.order_id = oc.order_id
+GROUP BY oc.category
+ORDER BY average_review DESC, category;
+
+4 medium (2 tables, one JOIN): e.g. "What's the average review score by product category?"
+3 hard (3+ tables, dates, or one of the traps): e.g. "How many unique customers bought more than once?" This one uses the customer_unique_id trap.
+
+Include at least one question for each trap you found: customer_unique_id, the misspelled lenght columns, geolocation duplicates, and category names in Portuguese.
