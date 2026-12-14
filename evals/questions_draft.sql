@@ -49,3 +49,15 @@ JOIN orders o ON op.order_id = o.order_id
 WHERE o.order_status = 'delivered'
 GROUP BY 1
 ORDER BY 1;
+
+-- Q6 (medium): How many delivered orders came from each customer state?
+-- Expected answer: see evals/expected/q6.csv
+SELECT
+c.customer_state,
+count(DISTINCT o.order_id) as orders
+FROM orders o
+INNER JOIN customers c 
+  ON o.customer_id = c.customer_id
+WHERE o.order_status = 'delivered'
+GROUP BY 1
+ORDER BY 1) TO '/Users/larissatsuda/Documents/Python/text-to-sql-agent/evals/expected/q6.csv' (HEADER);
