@@ -107,3 +107,39 @@ WITH recurrent_customers as (
 )
 SELECT COUNT(*) as repeat_customers
 FROM recurrent_customers;
+
+-- Q10 (hard, traps: geolocation duplicates + coordinates outside Brazil + grain): What's the average distance in km between customer and seller for delivered orders?
+-- Expected answer: (fill in after running)
+-- Note: one distance per order + seller pair (a shipment); multiple items from the same seller in one order count once.
+-- Note: geolocation reduced to one point per zip prefix (average lat/lng), excluding points outside Brazil.
+-- Note: 487 shipments (0.5%) have no coordinates and are excluded.
+-- Note: straight-line (Haversine) distance, Earth radius 6,371 km; not road distance.
+WITH geo AS (
+    SELECT geolocation_zip_code_prefix AS zip_prefix,
+           AVG(geolocation_lat) AS lat,
+           AVG(geolocation_lng) AS lng
+    FROM geolocation
+    WHERE geolocation_lat BETWEEN -33.8 AND 5.3
+      AND geolocation_lng BETWEEN -74.0 AND -34.8
+    GROUP BY 1
+),
+shipments AS (
+    SELECT DISTINCT oi.order_id, oi.seller_id, o.customer_id
+    FROM order_items oi
+    JOIN orders o ON oi.order_id = o.order_id
+    WHERE o.order_status = 'delivered'
+),
+distances AS (
+    SELECT 2 * 6371 * ASIN(SQRT(
+               POWER(SIN(RADIANS(sg.lat - cg.lat) / 2), 2) +
+               COS(RADIANS(cg.lat)) * COS(RADIANS(sg.lat)) *
+               POWER(SIN(RADIANS(sg.lng - cg.lng) / 2), 2)
+           )) AS distance_km
+    FROM shipments sh
+    JOIN customers c ON sh.customer_id = c.customer_id
+    JOIN sellers s   ON sh.seller_id   = s.seller_id
+    JOIN geo cg      ON c.customer_zip_code_prefix = cg.zip_prefix
+    JOIN geo sg      ON s.seller_zip_code_prefix   = sg.zip_prefix
+)
+SELECT ROUND(AVG(distance_km), 1) AS avg_distance_km
+FROM distances;
