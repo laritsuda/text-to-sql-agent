@@ -90,3 +90,20 @@ INNER JOIN sellers s
 WHERE o.order_status = 'delivered'
 GROUP BY 1
 ORDER BY 1;
+
+-- Q9 (medium, traps: customer_unique_id + business definition of "bought"): How many unique customers bought more than once?
+-- Expected answer: 2801
+-- Note: customer_id is per order, so counting by customer_id returns 0 repeat buyers. The real person is customer_unique_id.
+-- Note: "bought" = delivered orders only (same definition as "sold" in Q8).
+
+WITH recurrent_customers as (
+    SELECT c.customer_unique_id
+    FROM orders o
+    JOIN customers c 
+      ON c.customer_id = o.customer_id
+    WHERE o.order_status = 'delivered'
+    GROUP BY c.customer_unique_id
+    HAVING COUNT(*) > 1
+)
+SELECT COUNT(*) as repeat_customers
+FROM recurrent_customers;
