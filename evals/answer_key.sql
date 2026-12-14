@@ -109,7 +109,7 @@ SELECT COUNT(*) as repeat_customers
 FROM recurrent_customers;
 
 -- Q10 (hard, traps: geolocation duplicates + coordinates outside Brazil + grain): What's the average distance in km between customer and seller for delivered orders?
--- Expected answer: (fill in after running)
+-- Expected answer: 599.9
 -- Note: one distance per order + seller pair (a shipment); multiple items from the same seller in one order count once.
 -- Note: geolocation reduced to one point per zip prefix (average lat/lng), excluding points outside Brazil.
 -- Note: 487 shipments (0.5%) have no coordinates and are excluded.
