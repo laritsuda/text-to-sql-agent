@@ -60,4 +60,33 @@ INNER JOIN customers c
   ON o.customer_id = c.customer_id
 WHERE o.order_status = 'delivered'
 GROUP BY 1
-ORDER BY 1) TO '/Users/larissatsuda/Documents/Python/text-to-sql-agent/evals/expected/q6.csv' (HEADER);
+ORDER BY 1;
+
+-- Q7 (medium, trap: misspelled 'lenght' column): What's the average product description length by product category?
+-- Note: product_description_lenght = number of characters in the description.
+-- Expected answer: see evals/expected/q7.csv
+SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category, 
+ROUND(AVG(p.product_description_lenght), 2) AS average_product_description_length
+FROM products p
+LEFT JOIN product_category_name_translation t
+ON p.product_category_name = t.product_category_name
+WHERE p.product_category_name IS NOT NULL
+GROUP BY 1
+ORDER BY 1;
+
+-- Q8 (hard, trap: business definition of "sold"): How many items were sold by sellers in each state?
+-- Expected answer: see evals/expected/q8.csv
+-- Note: "sold" = items from delivered orders (completed transactions). Canceled and other non-delivered orders are excluded.
+-- Note: the dataset has no refund information, so refunds can't be excluded.
+-- Note: state = seller's state (where the seller is located), not the customer's.
+SELECT 
+s.seller_state,
+COUNT(*) AS items
+FROM orders o 
+INNER JOIN order_items oi 
+  ON o.order_id = oi.order_id
+INNER JOIN sellers s 
+  ON oi.seller_id = s.seller_id
+WHERE o.order_status = 'delivered'
+GROUP BY 1
+ORDER BY 1;
