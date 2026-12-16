@@ -1,0 +1,71 @@
+===== Q1: How many orders were delivered?
+SELECT COUNT(*) AS delivered_orders
+FROM orders
+WHERE order_status = 'delivered';
+
+===== Q2: How many customers does Olist have?
+SELECT COUNT(DISTINCT customer_unique_id) AS total_customers FROM customers;
+
+===== Q3: How many sellers are there in each state?
+SELECT seller_state, COUNT(*) AS seller_count FROM sellers GROUP BY seller_state ORDER BY seller_count DESC;
+
+===== Q4: What's the average review score by product category?
+SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS category, AVG(r.review_score) AS avg_review_score FROM order_reviews r JOIN order_items oi ON r.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY 1 ORDER BY avg_review_score DESC;
+
+===== Q5: What's the total amount paid by payment type?
+SELECT payment_type, SUM(payment_value) AS total_amount_paid FROM order_payments GROUP BY payment_type ORDER BY total_amount_paid DESC;
+
+===== Q6: How many delivered orders came from each customer state?
+SELECT c.customer_state, COUNT(*) AS delivered_order_count
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE o.order_status = 'delivered'
+GROUP BY c.customer_state
+ORDER BY delivered_order_count DESC;
+
+===== Q7: What's the average product description length by product category?
+SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category, AVG(p.product_description_lenght) AS avg_description_length FROM products p LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY 1 ORDER BY 2 DESC;
+
+===== Q8: How many items were sold by sellers in each state?
+SELECT s.seller_state, COUNT(oi.order_item_id) AS items_sold
+FROM order_items oi
+JOIN sellers s ON oi.seller_id = s.seller_id
+GROUP BY s.seller_state
+ORDER BY items_sold DESC;
+
+===== Q9: How many unique customers bought more than once?
+SELECT COUNT(*) AS unique_customers_bought_more_than_once
+FROM (
+    SELECT c.customer_unique_id
+    FROM orders o
+    JOIN customers c ON o.customer_id = c.customer_id
+    GROUP BY c.customer_unique_id
+    HAVING COUNT(DISTINCT o.order_id) > 1
+) t;
+
+===== Q10: What's the average distance in km between customer and seller for delivered orders?
+WITH geo AS (
+  SELECT geolocation_zip_code_prefix AS zip,
+         AVG(geolocation_lat) AS lat,
+         AVG(geolocation_lng) AS lng
+  FROM geolocation
+  GROUP BY 1
+),
+pairs AS (
+  SELECT c.customer_zip_code_prefix, s.seller_zip_code_prefix
+  FROM orders o
+  JOIN customers c ON o.customer_id = c.customer_id
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN sellers s ON oi.seller_id = s.seller_id
+  WHERE o.order_status = 'delivered'
+)
+SELECT AVG(
+  2 * 6371 * asin(sqrt(
+    power(sin(radians(sl.lat - cl.lat) / 2), 2) +
+    cos(radians(cl.lat)) * cos(radians(sl.lat)) * power(sin(radians(sl.lng - cl.lng) / 2), 2)
+  ))
+) AS avg_distance_km
+FROM pairs p
+JOIN geo cl ON cl.zip = p.customer_zip_code_prefix
+JOIN geo sl ON sl.zip = p.seller_zip_code_prefix;
+

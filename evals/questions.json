@@ -1,0 +1,12 @@
+[
+  {"id": "Q1", "question": "How many orders were delivered?"},
+  {"id": "Q2", "question": "How many customers does Olist have?"},
+  {"id": "Q3", "question": "How many sellers are there in each state?"},
+  {"id": "Q4", "question": "What's the average review score by product category?"},
+  {"id": "Q5", "question": "What's the total amount paid by payment type?"},
+  {"id": "Q6", "question": "How many delivered orders came from each customer state?"},
+  {"id": "Q7", "question": "What's the average product description length by product category?"},
+  {"id": "Q8", "question": "How many items were sold by sellers in each state?"},
+  {"id": "Q9", "question": "How many unique customers bought more than once?"},
+  {"id": "Q10", "question": "What's the average distance in km between customer and seller for delivered orders?"}
+]
